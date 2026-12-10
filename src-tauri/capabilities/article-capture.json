@@ -1,0 +1,8 @@
+{
+  "identifier": "article-capture",
+  "description": "Return a pending article capture from the isolated website view; native session checks still apply.",
+  "local": false,
+  "remote": { "urls": ["http://*:*", "https://*:*"] },
+  "webviews": ["article-page"],
+  "permissions": ["article-capture:allow-article-capture-result"]
+}

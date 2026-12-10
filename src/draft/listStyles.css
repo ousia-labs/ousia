@@ -1,0 +1,7 @@
+.draft-editor-content .tiptap ul { list-style: disc; }
+.draft-editor-content .tiptap ol { list-style: decimal; }
+.draft-editor-content .tiptap ul, .draft-editor-content .tiptap ol { margin: 0 0 20px; padding-left: 1.5em; }
+.draft-editor-content .tiptap li { margin: .25em 0; }
+.draft-editor-content .tiptap li > p { margin: 0; }
+.draft-editor-content .tiptap li > p + p { margin-top: .5em; }
+.draft-editor-content .tiptap li > ul, .draft-editor-content .tiptap li > ol { margin: .25em 0 0; }

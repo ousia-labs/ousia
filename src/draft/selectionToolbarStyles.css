@@ -1,0 +1,62 @@
+.selection-toolbar-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.selection-toolbar {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-border, #ddd);
+  border-radius: var(--radius, 10px);
+  background: var(--color-bg-primary, #fff);
+  color: var(--color-text-primary, #222);
+  box-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+  pointer-events: auto;
+}
+
+.selection-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius, 10px) * 0.8);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+.selection-toolbar button:hover,
+.selection-toolbar button[aria-pressed="true"] {
+  background: var(--color-control-hover, #e5e5e5);
+}
+
+.selection-toolbar button[data-format="bold"] { font-weight: 700; }
+.selection-toolbar button[data-format="italic"] { font-style: italic; }
+.selection-toolbar button[data-format="underline"] { text-decoration: underline; }
+.selection-toolbar button[data-format="subtitle"] { font-weight: 700; }
+.selection-toolbar button[data-format="subtitle"] span { font-size: 1.125em; }
+.selection-toolbar button > svg { width: 16px; height: 16px; }
+.selection-toolbar button:disabled { opacity: 0.4; }
+
+.selection-toolbar button:focus-visible {
+  outline: 2px solid var(--color-text-secondary, #666);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .selection-toolbar button { width: 44px; height: 44px; }
+}

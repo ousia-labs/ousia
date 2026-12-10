@@ -1,0 +1,2 @@
+# Keep local delivery notes out of source snapshots.
+/design/implementation export-ignore

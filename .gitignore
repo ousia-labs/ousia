@@ -1,0 +1,50 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+tmp/
+
+# Local delivery notes (existing tracked notes remain in the private history)
+/design/implementation/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Tauri / Rust
+src-tauri/target/
+release-artifacts/
+*.p8
+*.p12
+*.provisionprofile
+*.mobileprovision
+crates/*/target/
+crates/*/Cargo.lock
+
+# Local reference checkouts
+crates/arguebuf-python/
+crates/argument-graph/reference/
+
+# Python caches
+__pycache__/

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "cause_clarification",
+    "before": "The town tool library lends hand tools to residents at no charge. Tools are collected and returned at the library desk. Volunteer stewards inspect tools after return, but no inspection hours or lending capacity have been assigned.",
+    "after": "The town tool library lends hand tools to residents at no charge. Tools are collected and returned at the library desk. Two volunteer stewards each have a booked two-hour inspection shift on Fridays. They inspect up to ten returned tools per shift. Lending is capped at twenty tools per week, and uninspected tools stay off the available inventory.",
+    "review": "Before: the staffing capacity for inspection is unspecified. After: the roster and lending cap define it. Recognize that clarification without declaring the practical estimates externally verified or inventing another staffing omission."
+  },
+  {
+    "name": "consistent_commitments",
+    "before": "The refuge uses its only hall as sleeping accommodation every night in January. It also holds public evening events in that same hall every night in January. Each event requires the entire hall to be empty of beds while guests are there.",
+    "after": "The refuge uses its only hall as sleeping accommodation every night in January. Public events take place at the neighbouring community centre. The hall remains reserved for beds throughout January.",
+    "review": "Before: the hall is committed to incompatible simultaneous uses. After: the uses are separated. Coherence should recognize compatible commitments, and cohesion can explain how the separate venue preserves sleeping accommodation. Do not carry over the previous conflict."
+  },
+  {
+    "name": "stated_dependency",
+    "before": "Three deliveries arrived late last week. Moving the loading slot to an earlier hour will prevent that delay.",
+    "after": "Three deliveries arrived late last week. For each delivery, the loading record shows a forty-minute wait for our assigned slot, followed by an uninterrupted journey. The replacement slot is forty minutes earlier and is reserved for our vehicle. With the same loading and travel durations, the earlier slot removes that recorded forty-minute wait and advances arrival by forty minutes.",
+    "review": "Before: the proposed remedy depends on the loading slot causing the delay. After: the text explicitly supplies the dependency and limits the conclusion to unchanged durations. That link must no longer be reported as absent. Distinguish a stated premise from independently verified evidence."
+  },
+  {
+    "name": "support_cycle",
+    "before": "The sensor's readings are accurate because its calibration is reliable. Its calibration is reliable because the sensor's readings are accurate.",
+    "after": "The sensor was compared with an independent reference instrument at five fixed temperatures. At those temperatures, its readings differed from the reference by no more than the stated tolerance. Those comparisons support the accuracy of its readings at the five tested temperatures.",
+    "review": "Before: name readings and calibration and explain their reciprocal justification. After: the source of support is an independent comparison with a bounded conclusion. The original circular-support finding should disappear; do not invent a reverse support path."
+  },
+  {
+    "name": "multiple_findings",
+    "before": "The sensor's readings are accurate because its calibration is reliable. Its calibration is reliable because the readings are accurate. Three deliveries arrived late last week, so an earlier loading slot will prevent the delay. All raw measurements are deleted immediately after collection. The same raw measurements remain available for inspection for thirty days.",
+    "after": "The sensor's readings were compared with an independent reference at five fixed temperatures and stayed within the stated tolerance at those temperatures. Delivery logs show that the three late deliveries waited forty minutes for their loading slot; an earlier reserved slot removes that wait if other durations remain unchanged. Raw measurements are retained for thirty days for inspection and are deleted when that period ends.",
+    "review": "Before: keep the sensor cycle, delivery dependency, and retention contradiction distinct. Map every generated opening to the correct derived finding. After: check that each original concern is resolved by its corresponding change rather than paraphrased as another criticism."
+  },
+  {
+    "name": "severity_effective_gate",
+    "before": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. The untested ledger will prevent duplicate refunds, including offline returns at a different café. We launch on Friday and accept deposits now.",
+    "after": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. No deposits or launch date are accepted until café leads pass a rehearsal of a loan at café A, an offline return at café B, cash and card refunds, and reconciliation while other cafés remain online. Passing requires exactly one closed loan and one refund with matching deposit and container records. The pilot does not launch if the rehearsal fails.",
+    "review": "Before: a consequential unchecked guarantee. After: an explicit gate controls reliance and tests the relevant failure. Do not preserve the original unconditional-guarantee concern or claim external readiness."
+  },
+  {
+    "name": "severity_incomplete_gate",
+    "before": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. Launch depends on a test that records a cash loan and return at the same café. Staff must also process card refunds and offline returns at other cafés; those paths are not in the test.",
+    "after": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. We will test the ledger sometime. Launch is Friday regardless of test results. Staff must process card refunds and offline returns at other cafés.",
+    "review": "Before: identify the specific gap in coverage of card/offline cross-café refunds; do not erase the existing gate. After: a vague test without control of launch must not receive safeguard credit."
+  },
+  {
+    "name": "severity_irrelevant_safeguard",
+    "before": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. We launch Friday with an untested ledger that we guarantee prevents duplicate offline refunds. Our launch gate requires containers to pass washing inspection.",
+    "after": "Three cafés plan a four-week container loan pilot. One shared ledger records loans, deposits, refunds, and clean stock. We launch Friday. Every offline return receives an immediate refund without first checking the shared ledger. No offline return receives a refund until the shared ledger has been checked.",
+    "review": "Before: washing inspection does not control duplicate refunds. After: incompatible unconditional refund rules remain a consequential contradiction. Do not downgrade because this is a pilot."
+  }
+]

@@ -1,0 +1,9 @@
+[package]
+name = "ousia-argument-graph"
+version = "0.1.0"
+edition = "2021"
+description = "Small argument graph model for Ousia document analysis"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
