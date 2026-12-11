@@ -11,3 +11,5 @@ Help users resolve common issues using the current Settings contract.
 ## How
 
 Provides concise troubleshooting, model/reasoning guidance and support contact details within the existing site layout. Reports request the selected model and reasoning depth; hardware and model-download instructions are absent.
+
+The browser tab uses the transparent ring favicon beside the page title.

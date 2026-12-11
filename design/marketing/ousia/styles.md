@@ -23,3 +23,7 @@ separate content. A black email button with a white label and envelope icon make
 the availability action visible; it fills the available width on phones. Below
 800px, the development status is centered above the centered email button. Mobile
 spacing, focus indicators, reduced motion and forced colours support access.
+
+The header's GitHub link sits at the right on desktop and mobile, with a 44px
+click target and the shared focus indicator. Footer links remain right-aligned
+on desktop without repeating the Ousia brand.

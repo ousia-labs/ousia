@@ -11,3 +11,5 @@ The company needs a concise identity and a route to each product without turning
 ## How
 
 It provides organization metadata, shared navigation and footer links, the company statement, and an entry to Ousia using the “Get to the substance” tagline.
+
+The browser tab uses the transparent ring favicon beside the page title.
