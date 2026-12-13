@@ -20,6 +20,9 @@ cargo(['build', '--manifest-path', 'src-tauri/Cargo.toml', '--locked', '--bin', 
 // test harness in deps/. Use exactly the desktop helper, not a tool stub.
 mkdirSync(join(target, 'debug/deps'), { recursive: true });
 copyFileSync(join(target, 'debug', helper), join(target, 'debug/deps', helper));
+// Seed this standalone workspace's ignored lockfile with the desktop versions.
+// Fresh resolution can mix incompatible Rama releases. Cargo adds test-only deps.
+copyFileSync(join(root, 'src-tauri/Cargo.lock'), join(root, 'crates/inference/Cargo.lock'));
 const base = ['test', '--manifest-path', 'crates/inference/Cargo.toml', '--target-dir', target, '--lib'];
 cargo([...base, '--', '--test-threads=1']);
 for (const filter of ['concurrent_callers_share_one_contained_runtime', 'catalog_runtime_tests', 'runtime_tests::persistent_', 'cycle_runtime_tests', 'wire_runtime_tests', 'tool_runtime_tests']) {
