@@ -6,10 +6,8 @@ Ousia helps you analyze and revise complex texts with AI. Bring your own writing
 or import an article from a link, then explore the feedback in conversation.
 Review suggested edits and decide what to keep.
 
-- **Mac App Store** · macOS · Coming soon
+- **[Join the macOS beta on TestFlight](https://testflight.apple.com/join/3AeRm5SP)**
 - **Microsoft Store** · Windows · Coming soon
-
-<!-- Replace the availability text above with the real store links when published. -->
 
 <details>
 <summary>Installation</summary>
