@@ -7,7 +7,7 @@ import { TEAM, BUNDLE, MIN_MACOS, options, cleanEnvironment, validateProfile, en
   signingPlan, validateHelpers, HELPER_ENTITLEMENTS, findIdentity, deploymentVersion, verifyLoadPaths, validateCodex, run,
   expectedMachOArchitecture, requireInstalledRustTarget, rustHost,
   validateMachOArchitecture, artifactDirectory, expectedMachOArchitectures,
-  validateMachOArchitectures, compareBundleInventories,
+  validateMachOArchitectures, compareBundleInventories, stageProfile, assertNoQuarantine,
   validateSourceState, validateIcns, UNIVERSAL_TARGET } from './appstore-build.mjs';
 
 const hash = 'A'.repeat(40);
@@ -106,6 +106,27 @@ test('profile must authorize the exact app, team, certificate and signing mode',
   assert.throws(() => validateProfile(profile(), hash, 'development'));
   const dev = profile(); dev.devices = ['device']; dev.entitlements['get-task-allow'] = true;
   assert.equal(validateProfile(dev, hash, 'development'), `${TEAM}.${BUNDLE}`);
+});
+
+test('staging preserves profile bytes and leaves download metadata on the original', {
+  skip: process.platform !== 'darwin',
+}, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ousia-profile-test-'));
+  try {
+    const source = join(dir, 'download.provisionprofile');
+    const app = join(dir, 'Ousia.app');
+    const contents = join(app, 'Contents');
+    mkdirSync(contents, { recursive: true });
+    writeFileSync(source, Buffer.from([0, 255, 13, 10]));
+    const mark = (path) => run('xattr', ['-w', 'com.apple.quarantine', '0081;65000000;test;', path]);
+    mark(source);
+    const staged = stageProfile(source, contents);
+    assert.deepEqual(readFileSync(staged), readFileSync(source));
+    assert.match(run('xattr', [source]), /com\.apple\.quarantine/);
+    assertNoQuarantine(app);
+    mark(staged);
+    assert.throws(() => assertNoQuarantine(app), /embedded\.provisionprofile: com\.apple\.quarantine/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('functional entitlements stay bounded and Keychain group is authorized', () => {

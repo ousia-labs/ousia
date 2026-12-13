@@ -178,6 +178,19 @@ function externalFile(path) {
   return actual;
 }
 
+export function stageProfile(source, stage) {
+  // Copy only the signed bytes. Tauri also copies download attributes from its input.
+  const path = join(stage, 'embedded.provisionprofile');
+  writeFileSync(path, readFileSync(source), { flag: 'wx', mode: 0o644 });
+  return path;
+}
+
+export function assertNoQuarantine(app, env) {
+  const entry = run('xattr', ['-r', app], { env }).split('\n')
+    .find((line) => line.endsWith(': com.apple.quarantine'));
+  if (entry) throw new Error(`App Store packaging blocked by quarantine attribute: ${entry}`);
+}
+
 function files(directory) {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
@@ -526,11 +539,12 @@ export async function build(args) {
     for (const target of buildTargets) requireInstalledRustTarget(installedTargets, target);
     host = rustHost(run('rustc', ['-vV'], { env }));
     const profilePath = externalFile(opt.profile);
+    const stagedProfile = stageProfile(profilePath, stage);
     const apiKeyPath = opt.appleValidate ? externalFile(opt['api-key-file']) : undefined;
     if (apiKeyPath && !readFileSync(apiKeyPath, 'utf8').includes('-----BEGIN PRIVATE KEY-----')) {
       throw new Error('App Store Connect API key file is not a PKCS#8 private key.');
     }
-    const decoded = run('security', ['cms', '-D', '-i', profilePath], { env });
+    const decoded = run('security', ['cms', '-D', '-i', stagedProfile], { env });
     const profile = JSON.parse(run('python3', [join(root, 'scripts/appstore-profile.py')], { env, input: decoded }));
     const identities = run('security', ['find-identity', '-v'], { env });
     const identityHash = findIdentity(identities, opt.identity);
@@ -568,7 +582,7 @@ export async function build(args) {
     writePlist(mainPlist, mainEntitlements, env);
     writePlist(infoPlist, { ITSAppUsesNonExemptEncryption: compliance.usesNonExemptEncryption,
       ...(compliance.documentationCode ? { ITSEncryptionExportComplianceCode: compliance.documentationCode } : {}) }, env);
-    const config = configuredBundle(opt, profilePath, infoPlist);
+    const config = configuredBundle(opt, stagedProfile, infoPlist);
     mkdirSync(partialOut, { recursive: true });
     const app = join(partialOut, 'Ousia.app');
     let bundle;
@@ -585,6 +599,7 @@ export async function build(args) {
       bundle = inspectSingleBundle(app, opt, profilePath, env);
     }
     signAndVerifyBundle(bundle, app, opt.identity, mainEntitlements, mainPlist, env);
+    assertNoQuarantine(app, env);
     let pkg;
     if (opt.mode === 'distribution') {
       pkg = join(partialOut, 'Ousia.pkg');
