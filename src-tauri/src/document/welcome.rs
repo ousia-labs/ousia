@@ -8,7 +8,9 @@ use uuid::Uuid;
 use crate::analysis::bundled::BundledAnalysis;
 use crate::storage::{db, paths};
 
-const BUNDLE_KEY: &str = "ousia-introduction";
+// Bump only for a new introduction, independently of app and analysis versions.
+const BUNDLE_KEY: &str = "ousia-introduction:v2";
+const UNVERSIONED_KEY: &str = "ousia-introduction";
 const BUNDLE: &str = include_str!("welcome_bundle.json");
 
 pub fn install(app: &AppHandle) -> Result<()> {
@@ -28,6 +30,26 @@ fn install_with_connection(conn: &mut Connection, documents: &Path) -> Result<Op
     }
 
     let bundle = BundledAnalysis::read(BUNDLE)?;
+    // Both editions shipped under the same key. Identify the original snapshot
+    // even after edits or a later analysis. A deleted copy stays deleted.
+    let adopted = transaction.execute(
+        "INSERT INTO bundled_documents(bundle_key, document_id, installed_at)
+         SELECT ?1, b.document_id, b.installed_at FROM bundled_documents b
+         WHERE b.bundle_key = ?2 AND (
+           NOT EXISTS (SELECT 1 FROM documents WHERE id = b.document_id)
+           OR EXISTS (
+             SELECT 1 FROM analysis_snapshots s
+             WHERE s.document_id = b.document_id AND s.created_at = b.installed_at
+               AND s.source_text = ?3
+           )
+         )",
+        params![BUNDLE_KEY, UNVERSIONED_KEY, &bundle.content],
+    )?;
+    if adopted > 0 {
+        transaction.commit()?;
+        return Ok(None);
+    }
+
     let id = Uuid::new_v4().to_string();
     let now = paths::now_iso();
     let directory = documents.join(&id);

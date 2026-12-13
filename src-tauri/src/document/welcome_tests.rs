@@ -39,6 +39,96 @@ fn count(conn: &Connection, table: &str) -> Result<i64> {
     )
 }
 
+fn unversioned_install(conn: &mut Connection, storage: &TestStorage) -> Result<String> {
+    let id = install_with_connection(conn, &storage.documents())?.unwrap();
+    conn.execute(
+        "UPDATE bundled_documents SET bundle_key = ? WHERE document_id = ?",
+        params![UNVERSIONED_KEY, id],
+    )?;
+    Ok(id)
+}
+
+#[test]
+fn older_edition_gets_a_separate_introduction_once() -> Result<()> {
+    let storage = TestStorage::new()?;
+    let mut conn = storage.open()?;
+    let old = unversioned_install(&mut conn, &storage)?;
+    let draft = storage.documents().join(&old).join("draft.md");
+    // Both editions shared an installation key. The user has since edited
+    // the older one and given it the same title as the new edition.
+    let original = "Earlier introduction";
+    conn.execute(
+        "UPDATE analysis_snapshots SET source_text = ?, draft_hash = ? WHERE document_id = ?",
+        params![original, paths::draft_hash(original), old],
+    )?;
+    fs::write(&draft, "My changes to the first edition")?;
+    let new = install_with_connection(&mut conn, &storage.documents())?.unwrap();
+    assert_ne!(old, new);
+    drop(conn);
+
+    let mut conn = storage.open()?;
+    assert!(install_with_connection(&mut conn, &storage.documents())?.is_none());
+    let list = crate::document::branches::list_from_connection(&conn)?;
+    assert_eq!(list.len(), 2);
+    assert_eq!(list[0].id, new);
+    assert_eq!(list[1].id, old);
+    assert_eq!(
+        fs::read_to_string(draft)?,
+        "My changes to the first edition"
+    );
+    assert_eq!(
+        fs::read_to_string(storage.documents().join(&new).join("draft.md"))?,
+        BundledAnalysis::read(BUNDLE)?.content
+    );
+    assert_eq!(count(&conn, "analysis_snapshots")?, 2);
+    assert_eq!(count(&conn, "feedback_items")?, 12);
+    assert_eq!(count(&conn, "document_conversations")?, 2);
+    assert_eq!(count(&conn, "bundled_documents")?, 2);
+    Ok(())
+}
+
+#[test]
+fn current_unversioned_edition_is_recognized_after_edits_and_renaming() -> Result<()> {
+    let storage = TestStorage::new()?;
+    let mut conn = storage.open()?;
+    let id = unversioned_install(&mut conn, &storage)?;
+    let draft = storage.documents().join(&id).join("draft.md");
+    fs::write(&draft, "Personal notes")?;
+    conn.execute(
+        "UPDATE documents SET title = 'Notes', current_analysis_snapshot_id = NULL WHERE id = ?",
+        [&id],
+    )?;
+    conn.execute("UPDATE ideas SET title = 'Notes' WHERE id = ?", [&id])?;
+    assert!(install_with_connection(&mut conn, &storage.documents())?.is_none());
+    let adopted: String = conn.query_row(
+        "SELECT document_id FROM bundled_documents WHERE bundle_key = ?",
+        [BUNDLE_KEY],
+        |row| row.get(0),
+    )?;
+    assert_eq!(adopted, id);
+    assert_eq!(count(&conn, "documents")?, 1);
+    assert_eq!(fs::read_to_string(draft)?, "Personal notes");
+    assert_eq!(
+        crate::document::branches::list_from_connection(&conn)?[0].title,
+        "Notes"
+    );
+    Ok(())
+}
+
+#[test]
+fn deleted_unversioned_introduction_stays_deleted() -> Result<()> {
+    let storage = TestStorage::new()?;
+    let mut conn = storage.open()?;
+    let id = unversioned_install(&mut conn, &storage)?;
+    conn.execute("DELETE FROM ideas WHERE id = ?", [&id])?;
+    conn.execute("DELETE FROM documents WHERE id = ?", [&id])?;
+    fs::remove_dir_all(storage.documents().join(&id))?;
+    assert!(install_with_connection(&mut conn, &storage.documents())?.is_none());
+    assert_eq!(count(&conn, "documents")?, 0);
+    assert_eq!(fs::read_dir(storage.documents())?.count(), 0);
+    Ok(())
+}
+
 #[test]
 fn install_and_reload_preserve_a_complete_offline_analysis() -> Result<()> {
     let storage = TestStorage::new()?;

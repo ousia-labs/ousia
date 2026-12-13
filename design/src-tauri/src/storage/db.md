@@ -15,9 +15,9 @@ It enables foreign keys, creates current tables and indexes, backfills older
 records, adds required columns, and allocates stable draft numbers.
 Analysis snapshots include an additive `overview_revealed` flag, defaulting to
 false for new and migrated rows, independently of the stored analysis payload.
-The schema includes `bundled_documents`: a stable installation key, document
-ID, and timestamp. It deliberately has no document foreign key, so deleting the
-introduction does not cause it to be installed again.
+`bundled_documents` stores an installation key per edition, the document ID
+and installation time. Records survive document deletion so a deleted
+edition stays deleted.
 Version 29 adds explicit sidebar positions to ideas and branches. Existing
 visible order is initialized once through `storage/ordering`; later openings
 preserve saved positions. Stable draft and branch numbers remain separate.

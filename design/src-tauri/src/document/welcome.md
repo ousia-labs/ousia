@@ -2,7 +2,7 @@
 
 ## What
 
-Installs the compiled introduction and saved analysis once per application database.
+Installs each edition of the compiled introduction and its analysis once per database.
 
 ## Why
 
@@ -11,12 +11,15 @@ Their documents, later intro edits, and deletions must remain untouched.
 
 ## How
 
-An immediate SQLite transaction checks the stable installation key, creates a
-fresh editable draft and branch, persists its analysis, and records installation.
-Only the new UUID directory is written; failed transactions remove that directory.
-The installation marker survives deletion and is independent of bundle updates.
-App Store startup invokes installation; no model, network, or provider session is
-needed. A process crash before commit can leave an unreferenced draft directory.
+The installation key changes only for a new edition. For records without an
+edition, compare the snapshot saved at installation with the bundled text.
+An existing match keeps its document ID, edits and title. A deleted copy stays
+deleted. An earlier text gets a separate new draft at the top of the sidebar.
+
+An immediate SQLite transaction records the edition, root branch and analysis.
+Only the new UUID directory is written. Failed transactions remove it.
+App Store startup runs the installer offline before inference starts.
+A process crash before commit can leave an unreferenced draft directory.
 
 The generated `welcome_bundle.json` contains the linked draft, assessment, graph,
 six feedback perspectives, overview, and Guided opening for “Ousia - Get to the

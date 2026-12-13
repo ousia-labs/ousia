@@ -12,6 +12,8 @@ Bundled analysis must work after restart and never replace or resurrect user wor
 
 Verify complete offline snapshots, six feedback perspectives, graph and opening persistence, fresh identities,
 unrevealed messages, repeat installation, existing drafts, intro edits and deletion.
+Unversioned installations cover both editions, a changed title and draft,
+an unselected snapshot, sidebar order and a deleted introduction.
 An injected database failure checks transactional rollback, filesystem cleanup,
 and retry. Invalid source grounding and unsupported versions are rejected.
 
