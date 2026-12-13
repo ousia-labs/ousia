@@ -26,8 +26,8 @@ Conversation placeholders and waiting copy come from that same feature catalog;
 there is no separate guided-placeholder key.
 Editor bold, italic, underline, subtitle, bullet/numbered list, and text-formatting controls have
 matching labels in all locales. Formatting uses static labels and pressed states.
-The document outline name is localized in all four catalogs; blank title roots
-reuse the existing title placeholder. Generic Top and hide/show labels are absent.
+The document outline name and Show/Hide outline actions are localized in all
+four catalogs. The outline does not repeat the document title.
 
 All locales use the short Model label. Reload, Automatic reasoning, and
 explicit-choice placeholder translations are absent.

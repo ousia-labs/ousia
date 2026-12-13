@@ -21,6 +21,7 @@
     "test:sidebar-order": "node --experimental-strip-types --test tests/sidebar-order.test.mjs",
     "test:sidebar-interaction": "node --test tests/sidebar-ordering.interaction.test.mjs",
     "test:selection-toolbar": "node --test --test-concurrency=1 tests/selection-toolbar.interaction.test.mjs tests/selection-lists.interaction.test.mjs",
+    "test:outline": "node --test tests/document-outline.interaction.test.mjs",
     "test:analysis": "node --experimental-strip-types --test tests/analysis-overview.test.mjs tests/analysis-entry.test.mjs tests/analysis-source.test.mjs",
     "test:analysis-interaction": "node --test tests/analysis-source.interaction.test.mjs",
     "test:design": "node scripts/check-design-mirror.mjs all",

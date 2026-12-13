@@ -37,6 +37,7 @@ import { reviewBatch } from './revisionReview';
 import { allowedEditorUri, handleDocumentLink, type DocumentAction } from './documentLinks';
 import { SelectionToolbar } from './SelectionToolbar';
 import { DocumentOutline, isOutlineOnlyUpdate, useDocumentOutline } from './DocumentOutline';
+import { useWorkspaceStore } from '../stores/workspaceStore';
 import './listStyles.css';
 
 type PersistableEditor = {
@@ -349,6 +350,8 @@ export function Editor({
   }, [currentDocumentId, markDraftSaved, setCurrentTitle, upsertDocument]);
 
   const outline = useDocumentOutline();
+  const outlineCollapsed = useWorkspaceStore((state) => currentDocumentId
+    ? state.outlineCollapsedById[currentDocumentId] ?? false : false);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -720,15 +723,18 @@ export function Editor({
   return (
     <div
       id="editor-scroll-container"
+      data-outline-collapsed={outlineCollapsed}
       style={{ '--outline-width-scale': outline.widthScale } as CSSProperties}
       className={`draft-editor-surface flex h-full min-h-0 min-w-0 flex-1 overflow-hidden transition-[opacity,transform] ease-out ${
         isReady ? 'translate-y-0 opacity-100 duration-200' : 'translate-y-1 opacity-0 duration-150'
       }`}
     >
       {isReady ? <DocumentOutline editor={editor} anchors={outline.anchors}
-        title={isTitleEditing ? titleDraft : currentTitle}
         widthScale={outline.widthScale} onWidthScaleChange={outline.setWidthScale}
-        label={t('editor.outline')} untitledLabel={t('editor.titlePlaceholder')} /> : null}
+        collapsed={outlineCollapsed}
+        onToggle={() => useWorkspaceStore.getState().setOutlineCollapsed(currentDocumentId, !outlineCollapsed)}
+        showLabel={t('editor.showOutline')} hideLabel={t('editor.hideOutline')}
+        label={t('editor.outline')} /> : null}
       <div className="draft-editor-main flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="draft-editor-header shrink-0" style={{ minHeight: 'var(--panel-scroll-top-inset)' }}>
           {header}

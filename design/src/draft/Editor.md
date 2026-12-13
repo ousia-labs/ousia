@@ -29,18 +29,22 @@ underline, subtitle, bullet lists, and numbered lists, with localized names/tool
 and independent pressed states. StarterKit's native list schema/commands remain
 enabled; list Markdown and marker/item spacing remain consistent.
 Enables level-two heading subtitles and the shared TableOfContents integration;
-applying formatting closes the popup. A borderless, title-rooted outline occupies
+applying formatting closes the popup. A borderless subtitle outline occupies
 a dedicated full-height left column when subtitles exist. This column remains
 reserved without subtitles and during loading, keeping text geometry stable
-as the first subtitle is added or the last one removed. The writing column
+as the first subtitle is added or the last one removed. A document's saved
+collapsed preference reduces it to a 4rem strip instead. The writing column
 receives the space remaining after the outline's adjustable width, controlled by
 the hook's scale through a CSS custom property. The outline can expand to twice
 its base width without overlapping the prose; the selected width survives
 document changes within the editor's lifetime. The writing column contains the
 supplied analysis header/top inset, editable title, and body viewport;
 navigation therefore starts at the full workspace's top left, not below the header.
-Title editing updates the outline root live. Root and subtitles wrap within their
-column. There is no minimize control; navigation remains available read-only.
+The outline does not repeat the document title. Subtitles wrap within their
+column beneath a chevron root that collapses or expands the outline without changing the
+draft, caret, or width preference. It appears only with nonempty subtitles and
+uses the workspace store's per-document preference, including after app restart.
+Navigation and the toggle remain available read-only.
 Navigation-only ID assignment does not mark unchanged Markdown dirty.
 The selection popup is absent during loading and document mutations; title and branch-label
 fields remain plain text. Formatting uses existing Markdown saves and undo.

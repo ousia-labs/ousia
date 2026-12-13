@@ -429,17 +429,18 @@ test('desktop outline reserves a compact lane at different widths without overfl
       await expect(page.locator('[data-fixture-panel]')).toHaveCount(panelOpen ? 1 : 0);
       const layout = await outline(page).evaluate(nav => {
         const surface = nav.closest('.draft-editor-surface').getBoundingClientRect();
-        const main = nav.parentElement.querySelector('.draft-editor-main').getBoundingClientRect();
+        const main = nav.closest('.draft-editor-surface').querySelector('.draft-editor-main').getBoundingClientRect();
         const rect = nav.getBoundingClientRect();
-        return { lane: rect.width, expected: Math.min(9 * parseFloat(getComputedStyle(document.documentElement).fontSize), surface.width * .2),
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return { lane: rect.width, expected: Math.min(9 * rem, Math.max(7 * rem, surface.width * .2)),
           paddingLeft: getComputedStyle(nav).paddingLeft, paddingRight: getComputedStyle(nav).paddingRight,
           separate: rect.right <= main.left,
           within: [...nav.querySelectorAll('button')].every(button => button.getBoundingClientRect().right <= main.left),
           noOverflow: nav.scrollWidth <= nav.clientWidth };
       });
       assert.ok(Math.abs(layout.lane - layout.expected) < 1, JSON.stringify({ width, panelOpen, layout }));
-      assert.equal(layout.paddingLeft, '20px');
-      assert.equal(layout.paddingRight, '0px');
+      assert.equal(layout.paddingLeft, '30px');
+      assert.equal(layout.paddingRight, '8px');
       assert.ok(layout.separate && layout.within && layout.noOverflow, JSON.stringify({ width, panelOpen, layout }));
     }
   }
@@ -603,8 +604,8 @@ test(`desktop: outline uses unique Tiptap anchors, scrolls, stays read-only, and
     return node.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
   });
   assert.ok(Math.abs(headingOffset - 8) < 2);
-  await outline(page).getByRole('button', { name: 'Formatting test', exact: true }).click();
-  assert.equal(await scroll.evaluate(node => node.scrollTop), 0);
+  await outline(page).getByRole('button', { name: 'Repeated', exact: true }).first().click();
+  assert.ok(await scroll.evaluate(node => node.scrollTop) < 200);
   await flush(page);
   assert.deepEqual(await page.evaluate(() => window.__test.saves), before);
   await page.evaluate(() => window.__test.switchDocument('b'));
@@ -643,12 +644,11 @@ test(`desktop: assigning outline IDs on reopen never saves noncanonical source M
   assert.deepEqual(await page.evaluate(() => window.__test.saves), []);
 }));
 
-test(`desktop: borderless tree uses the document title as its root with no minimize control`, () => fixture(async page => {
+test(`desktop: borderless tree uses the outline toggle as its root without repeating the title`, () => fixture(async page => {
   await replace(page, '## One section\n\nText.\n\n## Another section\n\nMore text.');
-  const root = outline(page).getByRole('button', { name: 'Formatting test', exact: true });
-  await expect(root).toBeVisible();
-  await expect(root).toHaveText('Formatting test');
-  await expect(outline(page).getByRole('button')).toHaveCount(3);
+  await expect(page.locator('.document-outline-header').getByRole('button', { name: 'Hide outline' })).toBeVisible();
+  await expect(page.locator('.document-outline-column')).not.toContainText('Formatting test');
+  await expect(outline(page).getByRole('button')).toHaveCount(2);
   await expect(outline(page).locator('svg, [aria-expanded], [data-collapsed], .document-outline-root-line')).toHaveCount(0);
   await expect(outline(page)).toHaveCSS('border-top-width', '0px');
   await expect(outline(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -664,7 +664,7 @@ test(`desktop: borderless tree uses the document title as its root with no minim
   await expect(outline(page).locator('[title]')).toHaveCount(0);
   const position = await outline(page).evaluate(nav => {
     const surface = nav.closest('.draft-editor-surface');
-    const rect = nav.getBoundingClientRect(), parent = surface.getBoundingClientRect();
+    const rect = nav.parentElement.getBoundingClientRect(), parent = surface.getBoundingClientRect();
     const main = surface.querySelector('.draft-editor-main').getBoundingClientRect();
     const header = surface.querySelector('.draft-editor-header').getBoundingClientRect();
     return { top: rect.top - parent.top, left: rect.left - parent.left,
@@ -674,16 +674,15 @@ test(`desktop: borderless tree uses the document title as its root with no minim
   assert.deepEqual(position, { top: 0, left: 0, fullHeight: true, reserved: true, headerSameRow: true });
 }));
 
-test(`desktop: long root/subtitle titles wrap within navigation and title changes stay live`, () => fixture(async page => {
-  const title = 'An unusually long document title that still fits the normal title limit';
+test(`desktop: long subtitles wrap within navigation and keyboard navigation never saves`, () => fixture(async page => {
   const subtitle = 'AverylongsubtitleWithoutSpaces'.repeat(5);
   await replace(page, `## ${subtitle}\n\nBody.`);
-  await page.evaluate(title => window.__test.setTitle(title), title);
-  const root = outline(page).getByRole('button', { name: title, exact: true });
-  await expect(root).toBeVisible();
+  const entry = outlineEntries(page).first();
+  await expect(entry).toHaveText(subtitle);
   const metrics = await outline(page).evaluate(nav => {
-    const rect = nav.getBoundingClientRect();
-    return [...nav.querySelectorAll('button')].map(button => {
+    const column = nav.parentElement;
+    const rect = column.getBoundingClientRect();
+    return [...column.querySelectorAll('[data-outline-id]')].map(button => {
       const box = button.getBoundingClientRect(), style = getComputedStyle(button);
       return { wraps: box.height > parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
         within: box.left >= rect.left && box.right <= rect.right, noOverflow: button.scrollWidth <= button.clientWidth };
@@ -692,12 +691,10 @@ test(`desktop: long root/subtitle titles wrap within navigation and title change
   assert.ok(metrics.every(metric => metric.wraps && metric.within && metric.noOverflow));
   await flush(page);
   const before = await page.evaluate(() => structuredClone(window.__test.saves));
-  await root.focus();
+  await entry.focus();
   await page.keyboard.press('Enter');
   await flush(page);
   assert.deepEqual(await page.evaluate(() => window.__test.saves), before);
-  await page.evaluate(() => window.__test.setTitle(''));
-  await expect(outline(page).locator('.document-outline-root')).toHaveText('Document title');
 }));
 
 test('desktop outline starts above the real header boundary and retains its column with the analysis panel open', () => fixture(async page => {
@@ -705,13 +702,13 @@ test('desktop outline starts above the real header boundary and retains its colu
   const check = async () => {
     const layout = await outline(page).evaluate(nav => {
       const surface = nav.closest('.draft-editor-surface');
-      const rect = nav.getBoundingClientRect(), parent = surface.getBoundingClientRect();
+      const rect = nav.parentElement.getBoundingClientRect(), parent = surface.getBoundingClientRect();
       const header = surface.querySelector('.draft-editor-header').getBoundingClientRect();
-      const root = nav.querySelector('.document-outline-root').getBoundingClientRect();
+      const toggle = nav.parentElement.querySelector('.document-outline-toggle').getBoundingClientRect();
       return { atTop: rect.top === parent.top, atLeft: rect.left === parent.left,
-        separate: rect.right <= header.left, rootAboveHeaderBottom: root.top < header.bottom };
+        separate: rect.right <= header.left, toggleAboveHeaderBottom: toggle.top < header.bottom };
     });
-    assert.deepEqual(layout, { atTop: true, atLeft: true, separate: true, rootAboveHeaderBottom: true });
+    assert.deepEqual(layout, { atTop: true, atLeft: true, separate: true, toggleAboveHeaderBottom: true });
   };
   await expect(page.locator('[data-fixture-draft-header]')).toBeVisible();
   await check();

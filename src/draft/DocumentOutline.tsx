@@ -2,6 +2,8 @@ import { useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Editor } from '@tiptap/core';
 import type { Transaction } from '@tiptap/pm/state';
 import TableOfContents, { type TableOfContentData } from '@tiptap/extension-table-of-contents';
+import { ChevronLeft, ListTree } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 import './documentOutlineStyles.css';
 import './subtitleStyles.css';
 
@@ -43,10 +45,12 @@ export function useDocumentOutline() {
     widthScale, setWidthScale };
 }
 
-export function DocumentOutline({ editor, anchors, title, widthScale, onWidthScaleChange,
-  label = 'Document outline', untitledLabel = 'Untitled document' }: {
-  editor: Editor; anchors: TableOfContentData; title: string; label?: string; untitledLabel?: string;
+export function DocumentOutline({ editor, anchors, widthScale, onWidthScaleChange,
+  collapsed, onToggle, label = 'Document outline',
+  showLabel = 'Show outline', hideLabel = 'Hide outline' }: {
+  editor: Editor; anchors: TableOfContentData; label?: string;
   widthScale: number; onWidthScaleChange: (scale: number) => void;
+  collapsed: boolean; onToggle: () => void; showLabel?: string; hideLabel?: string;
 }) {
   const outlineId = useId();
   const drag = useRef<{ pointerId: number; x: number; scale: number; baseWidth: number } | null>(null);
@@ -59,26 +63,36 @@ export function DocumentOutline({ editor, anchors, title, widthScale, onWidthSca
     }
   };
   if (!anchors.length) return null;
-  const scrollTo = (target?: HTMLElement) => {
+  const scrollTo = (target: HTMLElement) => {
     if (editor.isDestroyed) return;
     const parent = editorScrollParent(editor);
-    const top = target ? parent instanceof HTMLElement
+    const top = parent instanceof HTMLElement
       ? parent.scrollTop + target.getBoundingClientRect().top - parent.getBoundingClientRect().top - 8
-      : window.scrollY + target.getBoundingClientRect().top - 8 : 0;
+      : window.scrollY + target.getBoundingClientRect().top - 8;
     parent.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
   };
   return <div className="document-outline-column">
-    <nav id={outlineId} className="document-outline" aria-label={label}>
-      <button type="button" className="document-outline-root" onClick={() => scrollTo()}>
-        {title.trim() || untitledLabel}
-      </button>
+    <div className="document-outline-header">
+      <TooltipProvider delayDuration={400}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" className="document-outline-toggle" onClick={onToggle}
+              aria-label={collapsed ? showLabel : hideLabel} aria-expanded={!collapsed} aria-controls={outlineId}>
+              {collapsed ? <ListTree size={18} aria-hidden="true" /> : <ChevronLeft size={18} aria-hidden="true" />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right" sideOffset={6}>{collapsed ? showLabel : hideLabel}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </div>
+    <nav id={outlineId} className="document-outline" aria-label={label} hidden={collapsed}>
       <ol>{anchors.map(anchor => <li key={anchor.id}>
         <button type="button" data-outline-id={anchor.id}
           aria-current={anchor.isActive ? 'location' : undefined}
           onClick={() => scrollTo(anchor.dom)}>{anchor.textContent}</button>
       </li>)}</ol>
     </nav>
-    <div className="document-outline-resize" role="separator" tabIndex={0}
+    {!collapsed && <div className="document-outline-resize" role="separator" tabIndex={0}
       aria-label={label} aria-controls={outlineId} aria-orientation="vertical"
       aria-valuemin={100} aria-valuemax={200} aria-valuenow={Math.round(widthScale * 100)}
       aria-valuetext={`${Math.round(widthScale * 100)}%`}
@@ -108,6 +122,6 @@ export function DocumentOutline({ editor, anchors, title, widthScale, onWidthSca
         event.preventDefault();
         resize(scale);
       }}
-    />
+    />}
   </div>;
 }
