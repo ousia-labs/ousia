@@ -409,7 +409,8 @@ function configuredBundle(opt, profilePath, infoPlist) {
 async function buildArchitectureApp(target, stage, env, config) {
   env = { ...env, ...codexV8Environment(root, target) };
   const cli = join(root, 'node_modules/@tauri-apps/cli/tauri.js');
-  run(process.execPath, [cli, 'build', '--target', target, '--bundles', 'app',
+  // Tauri signs the app before the Intel helper. Sign inside out after assembly.
+  run(process.execPath, [cli, 'build', '--target', target, '--bundles', 'app', '--no-sign',
     '--config', JSON.stringify(config), '--', '--locked', '--no-default-features'], { env, inherit: true });
   const builtApp = join(env.CARGO_TARGET_DIR, target, 'release/bundle/macos/Ousia.app');
   const destination = join(stage, 'architecture-inputs', target, 'Ousia.app');

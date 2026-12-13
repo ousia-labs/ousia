@@ -178,6 +178,7 @@ test('App Store overlay leaves the normal build separate', () => {
   assert.equal((cargo.match(/^\[\[bin\]\]/gm) ?? []).length, 2);
   assert.match(cargo, /name = "ousia"\npath = "src\/main.rs"/);
   assert.match(script, /'--no-default-features'/);
+  assert.match(script, /'--bundles', 'app', '--no-sign'/);
   assert.match(script, /run\('ditto', \[builtApp, destination\]/);
   assert.match(script, /partialOut = join\(stage, 'release-output'\)/);
   assert.match(script, /run\('lipo', \['-create'/);
