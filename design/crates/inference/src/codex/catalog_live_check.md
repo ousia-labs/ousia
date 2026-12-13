@@ -3,7 +3,7 @@
 ## What
 
 An ignored, explicit check that normal shared-backend discovery advertises
-GPT-6.2 Astra and Sol.
+GPT-6.3 Astra, GPT-6.2 Astra and GPT-6.2 Sol.
 
 ## Why
 

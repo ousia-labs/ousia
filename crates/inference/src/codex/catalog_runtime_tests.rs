@@ -7,6 +7,12 @@ use axum::{
     Json, Router,
 };
 
+pub(super) const CODEX_VERSION: &str = "0.177.4";
+
+pub(super) fn matches_release(version: &str, user_agent: &str) -> bool {
+    version == CODEX_VERSION && user_agent.contains(&format!("ousia/{CODEX_VERSION} "))
+}
+
 #[derive(Clone)]
 struct Fixture {
     catalog: Arc<Mutex<Value>>,
@@ -313,15 +319,13 @@ async fn exercise() -> Result<()> {
             .lock()
             .unwrap()
             .iter()
-            .all(|version| version == "0.172.0"));
+            .all(|version| version == CODEX_VERSION));
         assert!(fixture
             .inference_headers
             .lock()
             .unwrap()
             .iter()
-            .all(|(version, user_agent)| {
-                version == "0.172.0" && user_agent.contains("ousia/0.172.0 ")
-            }));
+            .all(|(version, user_agent)| matches_release(version, user_agent)));
         // A failed fetch may still yield Codex's cache or bundled catalog, never verified freshness.
         inference.shutdown().await;
         fixture.fail.store(true, Ordering::SeqCst);

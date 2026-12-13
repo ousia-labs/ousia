@@ -10,5 +10,5 @@ Keep runtime, model discovery, transport, and thread behavior in one implementat
 
 ## How
 
-Uses the pinned Codex 0.172.0 app-server and matching dependency patches. The test-only Codex login dependency, Axum WebSocket and zstd fixtures exercise the built-in provider without real credentials or remote model calls.
+Uses the pinned Codex 0.177.4 app-server and matching dependency patches. The test-only Codex login dependency, Axum WebSocket and zstd fixtures exercise the built-in provider without real credentials or remote model calls.
 Ousia's adapter is MIT licensed; Codex retains its upstream license and notices.

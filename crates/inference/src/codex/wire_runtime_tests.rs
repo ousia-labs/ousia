@@ -1,5 +1,5 @@
 //! Exercise the built-in provider's release identity and Responses Lite transports.
-use super::catalog_runtime_tests::{accounts, write_fixture_auth};
+use super::catalog_runtime_tests::{accounts, matches_release, write_fixture_auth, CODEX_VERSION};
 use super::*;
 use axum::{
     extract::{
@@ -12,12 +12,13 @@ use axum::{
     Json, Router,
 };
 
-const MODELS: [&str; 5] = [
+const MODELS: [&str; 6] = [
     "gpt-6-sol",
     "gpt-6-luna",
     "gpt-6.1-sol",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
+    "gpt-6.3-astra",
 ];
 const LITE_HEADER: &str = "x-openai-internal-codex-responses-lite";
 const WS_LITE_METADATA: &str = "ws_request_header_x_openai_internal_codex_responses_lite";
@@ -299,10 +300,12 @@ async fn exercise() -> Result<()> {
         assert_eq!(errors[0]["willRetry"], false);
         assert!(errors[0]["error"]["message"].as_str().unwrap().contains("max_output_tokens"));
         assert!(usage.lock().unwrap().iter().any(|u| u["tokenUsage"]["total"]["totalTokens"] == 15), "Upstream usage must survive a terminal incomplete response: {:?}", usage.lock().unwrap());
-        assert!(f.versions.lock().unwrap().iter().all(|v| v == "0.172.0"));
+        assert!(f.versions.lock().unwrap().iter().all(|v| v == CODEX_VERSION));
         let headers = f.headers.lock().unwrap();
         assert!(!headers.is_empty());
-        assert!(headers.iter().all(|(transport, version, ua, lite)| version == "0.172.0" && ua.contains("ousia/0.172.0 ") && (transport != "http" || *lite)), "Captured transport, version, user-agent, HTTP Lite flag: {headers:?}");
+        assert!(headers.iter().all(|(transport, version, ua, lite)| {
+            matches_release(version, ua) && (transport != "http" || *lite)
+        }), "Captured transport, version, user-agent, HTTP Lite flag: {headers:?}");
         Ok::<(), anyhow::Error>(())
     }).await;
     inference.shutdown().await;

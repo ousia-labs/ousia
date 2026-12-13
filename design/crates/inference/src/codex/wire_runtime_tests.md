@@ -2,8 +2,8 @@
 
 ## What
 
-Opt-in wire coverage of bundled models, including GPT-6.2 Astra and Sol,
-on the pinned 0.172.0 runtime.
+Opt-in wire coverage of bundled models, including GPT-6.3 Astra and GPT-6.2
+Astra and Sol, on the pinned 0.177.4 runtime.
 
 ## Why
 

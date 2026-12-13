@@ -387,6 +387,7 @@ impl CodexInference {
                 request_id: request_id(),
                 params: ThreadDeleteParams {
                     thread_id: thread_id.to_string(),
+                    saved_side_chat_ids: None,
                 },
             })
             .await?;

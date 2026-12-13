@@ -3,7 +3,7 @@ use super::*;
 
 #[test]
 #[ignore = "requires OUSIA_CATALOG_AUTH_FILE; contacts OpenAI for catalog discovery only"]
-fn authenticated_catalog_advertises_gpt_6_2() -> Result<()> {
+fn authenticated_catalog_advertises_astra_and_sol() -> Result<()> {
     let auth_path = std::env::var_os("OUSIA_CATALOG_AUTH_FILE")
         .context("Set OUSIA_CATALOG_AUTH_FILE for explicit catalog verification.")?;
     let auth: Value = serde_json::from_slice(&std::fs::read(auth_path)?)?;
@@ -34,7 +34,7 @@ fn authenticated_catalog_advertises_gpt_6_2() -> Result<()> {
                     "Authenticated model discovery did not become ready."
                 ));
             }
-            for id in ["gpt-6.2-astra", "gpt-6.2-sol"] {
+            for id in ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"] {
                 let model = catalog
                     .models
                     .iter()
