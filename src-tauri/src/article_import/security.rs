@@ -61,40 +61,109 @@ pub fn allow<R: Runtime>(invoke: &Invoke<R>) -> bool {
     let Ok(url) = view.url() else {
         return false;
     };
-    let config = view.app_handle().config();
-    let local = if cfg!(debug_assertions) && config.build.dev_url.is_some() {
-        config
-            .build
-            .dev_url
-            .as_ref()
-            .is_some_and(|base| base.origin() == url.origin())
-    } else {
-        matches!(url.scheme(), "tauri" | "http" | "https")
-            && matches!(url.host_str(), Some("localhost" | "tauri.localhost"))
-            && (url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost"))
+    let dev_url = view
+        .app_handle()
+        .config()
+        .build
+        .dev_url
+        .as_ref()
+        .filter(|_| cfg!(debug_assertions) && tauri::is_dev());
+    caller_allowed(
+        view.label(),
+        view.window_ref().label(),
+        trusted_page(view.label(), &url, dev_url),
+        invoke.message.command(),
+    )
+}
+
+fn trusted_page(label: &str, url: &Url, dev_url: Option<&Url>) -> bool {
+    if !url.username().is_empty() || url.password().is_some() {
+        return false;
+    }
+    let local = match dev_url {
+        Some(base) => base.origin() == url.origin(),
+        None => {
+            url.port().is_none()
+                && matches!(
+                    (url.scheme(), url.host_str()),
+                    ("tauri", Some("localhost")) | ("http" | "https", Some("tauri.localhost"))
+                )
+        }
     };
-    let path_ok = match view.label() {
-        "main" => matches!(url.path(), "/" | "/index.html"),
-        WINDOW => url.path() == "/article-import.html",
-        PROCESSOR => url.path() == "/article-process.html",
-        PAGE => true,
-        _ => false,
-    };
-    path_ok
-        && caller_allowed(
-            view.label(),
-            view.window_ref().label(),
-            local,
-            invoke.message.command(),
-        )
+    local
+        && match label {
+            // Tauri serves index.html at tauri://localhost with no trailing slash on macOS.
+            "main" => matches!(url.path(), "" | "/" | "/index.html"),
+            WINDOW => url.path() == "/article-import.html",
+            PROCESSOR => url.path() == "/article-process.html",
+            _ => false,
+        }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packaged_workspace_accepts_the_native_root_and_index() {
+        for value in [
+            "tauri://localhost",
+            "tauri://localhost/",
+            "tauri://localhost/index.html",
+            "http://tauri.localhost/",
+            "https://tauri.localhost/index.html",
+        ] {
+            let url = Url::parse(value).unwrap();
+            let local = trusted_page("main", &url, None);
+            assert!(
+                caller_allowed("main", "main", local, "list_documents"),
+                "{value}"
+            );
+            assert!(!caller_allowed("main", WINDOW, local, "list_documents"));
+            assert!(!trusted_page(WINDOW, &url, None));
+            assert!(!trusted_page(PROCESSOR, &url, None));
+        }
+    }
+
+    #[test]
+    fn workspace_rejects_other_origins_and_import_pages() {
+        for value in [
+            "tauri://other",
+            "tauri://localhost.example",
+            "tauri://user@localhost",
+            "tauri://localhost:1440",
+            "http://localhost:1440/",
+            "https://tauri.localhost:1440/",
+            "https://example.org/index.html",
+            "tauri://localhost/other",
+            "tauri://localhost/article-import.html",
+            "tauri://localhost/article-process.html",
+        ] {
+            assert!(
+                !trusted_page("main", &Url::parse(value).unwrap(), None),
+                "{value}"
+            );
+        }
+        let controls = Url::parse("tauri://localhost/article-import.html").unwrap();
+        let processor = Url::parse("tauri://localhost/article-process.html").unwrap();
+        assert!(trusted_page(WINDOW, &controls, None));
+        assert!(trusted_page(PROCESSOR, &processor, None));
+        assert!(!trusted_page(WINDOW, &processor, None));
+        assert!(!trusted_page(PROCESSOR, &controls, None));
+    }
+
+    #[test]
+    fn development_uses_only_the_configured_origin() {
+        let dev = Url::parse("http://localhost:1440").unwrap();
+        let other = Url::parse("http://localhost:1441").unwrap();
+        assert!(trusted_page("main", &dev, Some(&dev)));
+        assert!(!trusted_page("main", &other, Some(&dev)));
+    }
+
     #[test]
     fn remote_views_have_only_the_capture_return_channel() {
         for command in [
+            "list_documents",
             "load_document_revision",
             "get_inference_state",
             "article_begin_capture",

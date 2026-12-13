@@ -11,9 +11,12 @@ controls and processing views also need less authority than the main window.
 
 ## How
 
-Checks native view/window labels and current trusted origin/path before dispatch.
-The main view retains ordinary app commands. Import controls and the processor
-receive narrow command allowlists. Controls can read state, present the toolbar,
+Checks native view and window labels, origin, and path before dispatch.
+Only the main workspace accepts the empty path at `tauri://localhost`, the
+slash root, or `/index.html`. Packaged origins must match Tauri's scheme and
+host without credentials or an extra port. Development uses the configured
+server origin. Import controls and the processor require their exact HTML
+paths and narrow command allowlists. Controls can read state, present the toolbar,
 capture and cancel; no separate save or navigation command is retained.
 Only the trusted controls can send bounded
 toolbar presentation; neither the website, processor, nor main workspace can.
