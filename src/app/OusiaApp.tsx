@@ -506,9 +506,11 @@ export function OusiaApp() {
     }
   }, []);
 
+  const emptyWorkspace = !currentDocumentId && !isLoadingDocs && !documentLoadError && documentList.length === 0;
+
   return (
     <Layout>
-      <div className="relative min-w-0 flex-1 overflow-hidden">
+      <div className="relative min-w-0 flex-1 overflow-hidden" data-empty-workspace={emptyWorkspace || undefined}>
         <AppShell
           sidebarHidden={sidebarHidden}
           onShowSidebar={handleShowSidebar}
@@ -544,7 +546,7 @@ export function OusiaApp() {
               documentId={currentDocumentId} onRequireSettings={handleOpenSettings}
               onNewDocument={handleNewDocument} onOpenSettings={() => handleOpenSettings()}
               onNewBranch={handleRequestBranchCreation} />
-          ) : !isLoadingDocs && !documentLoadError && documentList.length === 0 ? (
+          ) : emptyWorkspace ? (
             <div className="grid h-full place-items-center" aria-hidden="true">
               <span className="empty-workspace-ring" style={{ backgroundImage: BRAND_GRADIENT }} />
             </div>

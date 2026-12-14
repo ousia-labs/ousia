@@ -74,7 +74,7 @@ export function AppShell({
                   color: 'var(--color-text-primary)',
                 }}
               >
-                <Plus size={18} />
+                <Plus size={18} className="sidebar-new-document-icon" />
               </motion.button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={6}>{t('sidebar.newDraft')}</TooltipContent>

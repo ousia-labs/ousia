@@ -107,11 +107,7 @@ export function DraftSidebar({
                   </button>
                 )}
               </div>
-            ) : documents.length === 0 ? (
-              <div className="rounded-2xl px-4 py-5 text-sm leading-6" style={{ color: 'var(--color-text-muted)' }}>
-                {t('sidebar.empty')}
-              </div>
-            ) : (
+            ) : documents.length === 0 ? null : (
               <SidebarOrdering documents={documents} busy={orderingBusy || documentActionBusy}
                 onReorder={onReorder} onRefresh={onRefresh}>
                 {(ordered) => <ul className="w-full min-w-0 space-y-0.5">
@@ -161,7 +157,7 @@ export function DraftSidebar({
                 className="flex h-11 w-11 items-center justify-center rounded-xl transition-colors enabled:hover:bg-control-hover"
                 style={{ color: 'var(--color-text-primary)' }}
               >
-                <Plus size={18} />
+                <Plus size={18} className="sidebar-new-document-icon" />
               </motion.button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={6}>{t('sidebar.newDraft')}</TooltipContent>

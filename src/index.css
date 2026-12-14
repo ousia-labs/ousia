@@ -111,6 +111,22 @@ button, [role="button"] {
   background-color: var(--color-bg-navigation);
 }
 
+@keyframes new-document-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1111); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-empty-workspace] .sidebar-new-document-icon {
+    transform-origin: center;
+    animation: new-document-pulse 2s ease-in-out infinite;
+  }
+
+  [data-empty-workspace] button:is(:hover, :focus-visible) .sidebar-new-document-icon {
+    animation-play-state: paused;
+  }
+}
+
 .analysis-surface {
   --color-bg-primary: var(--color-bg-analysis);
   background-color: var(--color-bg-analysis);

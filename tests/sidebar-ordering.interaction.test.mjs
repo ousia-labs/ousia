@@ -97,6 +97,70 @@ async function assertSourceStayedVisible(page) {
   })}`);
 }
 
+test('only an empty workspace pulses the new document icon in both sidebar layouts', async () => {
+  const page = await browser.newPage({ reducedMotion: 'no-preference', locale: 'en-US' });
+  page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(30000);
+  try {
+    await page.route('https://**', route => route.abort());
+    await page.addInitScript(() => {
+      let firstLoad = true;
+      const documents = [];
+      window.isTauri = true;
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      window.__TAURI_INTERNALS__ = {
+        transformCallback: () => 1,
+        async invoke(command, args) {
+          if (command === 'initialize_application_language') return { language: 'en' };
+          if (command === 'list_documents') {
+            if (!firstLoad) return documents;
+            firstLoad = false;
+            return new Promise((_, reject) => { window.failLoad = () => reject(new Error('Load failed')); });
+          }
+          if (command === 'create_document') {
+            const { id, title } = args.payload;
+            documents.push({ id, title, draftNumber: 1, activeBranchId: id, branches: [{ id, parentId: null }] });
+            return 1;
+          }
+          if (command === 'load_document_revision') return { title: '', revision: '1', content: '' };
+          return null;
+        },
+      };
+    });
+    await page.goto(new URL('/', url).href);
+    const add = page.getByRole('button', { name: 'New document', exact: true });
+    const plus = add.locator('svg');
+    await expect(page.getByText('Loading documents...')).toHaveCount(1);
+    await expect(plus).toHaveCSS('animation-name', 'none');
+    await page.evaluate(() => window.failLoad());
+    await expect(page.getByText(/Load failed/)).toHaveCount(1);
+    await expect(plus).toHaveCSS('animation-name', 'none');
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(plus).toHaveCSS('animation-name', 'new-document-pulse');
+    await expect(plus).toHaveCSS('animation-duration', '2s');
+    await expect(page.locator('.draft-sidebar-scroll-area')).toHaveText('');
+    await expect(page.locator('.empty-workspace-ring')).toHaveCSS('animation-name', 'none');
+    await add.hover();
+    await expect(plus).toHaveCSS('animation-play-state', 'paused');
+    await page.mouse.move(0, 0);
+    await expect(plus).toHaveCSS('animation-play-state', 'running');
+    await page.getByRole('button', { name: 'Settings' }).press('Tab');
+    await expect(add).toBeFocused();
+    await expect(plus).toHaveCSS('animation-play-state', 'paused');
+    await page.getByRole('button', { name: 'Hide sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Show sidebar' })).toHaveCount(1);
+    await expect(plus).toHaveCSS('animation-name', 'new-document-pulse');
+    await expect(plus).toHaveCSS('animation-play-state', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(plus).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await add.click();
+    await page.getByRole('button', { name: 'Create document' }).click();
+    await expect(page.locator('.empty-workspace-ring')).toHaveCount(0);
+    await expect(plus).toHaveCSS('animation-name', 'none');
+  } finally { await page.close(); }
+});
+
 test('stationary clicks open; pressing shows grabbing immediately without changing the hover cursor', () => fixture(async page => {
   await label(page, 'b').hover();
   assert.equal(await label(page, 'b').evaluate(el => getComputedStyle(el).cursor), 'default');

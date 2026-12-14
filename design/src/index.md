@@ -44,6 +44,9 @@ On hover, focus, and press, only the connector grows to 2px with a 0.7px blur
 over 160ms. Reduced-motion preferences disable these transitions.
 The empty workspace ring scales with the window from 8 to 14 rem and shrinks
 to fit narrow panes. A radial mask keeps the center transparent.
+In an empty workspace, the sidebar plus grows from 18 to 20 px and back over
+two seconds as opacity shifts between 80% and 100%. The button stays fixed.
+Hover and keyboard focus pause the pulse. Reduced motion keeps the icon still.
 The analysis ring center uses the inherited `--color-bg-primary`, matching the document
 or analysis surface without changing fill on hover, focus, or press.
 Conversation response controls use a separate 20 px gradient ring with a

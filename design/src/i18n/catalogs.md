@@ -6,7 +6,7 @@ Defines English, German, French, and Spanish interface copy.
 
 User texts are called documents in creation, navigation, export, deletion,
 guidance, and errors. New documents use an optional Document title and Create
-document action. The empty pane uses a decorative ring with no text.
+document action. The empty pane and sidebar use no placeholder text.
 Branch naming uses a neutral Branch name placeholder.
 
 ## Why

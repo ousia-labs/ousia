@@ -24,8 +24,9 @@ The same dialog can launch the isolated article-import window. A targeted comple
 event refreshes the sidebar and opens the saved draft after flushing pending edits;
 opening failure leaves the saved document available for manual selection.
 When the document list loads empty, the full document pane centers a static
-Ousia ring using the shared brand gradient. The decorative mark has no label
-or action. Loading and errors keep the pane blank.
+Ousia ring using the shared brand gradient. The same condition sets
+`data-empty-workspace` for the sidebar's New document pulse. Loading and
+errors keep the pane blank and the plus still.
 The sidebar's new-document action opens title entry with an article import option.
 Branch creation requires a known main item both when opening the dialog and
 when submitting; the backend independently enforces the same restriction.
