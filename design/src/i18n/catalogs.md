@@ -6,8 +6,8 @@ Defines English, German, French, and Spanish interface copy.
 
 User texts are called documents in creation, navigation, export, deletion,
 guidance, and errors. New documents use an optional Document title and Create
-document action. The empty workspace offers writing/pasting or article import;
-branch naming uses a neutral Branch name placeholder.
+document action. The empty workspace reads “Kenon” in all four languages.
+Branch naming uses a neutral Branch name placeholder.
 
 ## Why
 

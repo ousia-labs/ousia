@@ -11,7 +11,6 @@ import {
   CreateDocumentDialog,
   DeleteDocumentDialog,
   DraftSidebar,
-  Editor,
   ExportDocumentDialog,
   ExportErrorDialog,
 } from '../draft';
@@ -52,7 +51,6 @@ export function OusiaApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTarget, setSettingsTarget] = useState<AnalysisSettingsTarget | null>(null);
   const [createDocumentDialogOpen, setCreateDocumentDialogOpen] = useState(false);
-  const [createDocumentMode, setCreateDocumentMode] = useState<'write' | 'import'>('write');
   const [documentCreationBusy, setDocumentCreationBusy] = useState(false);
   const [documentCreationError, setDocumentCreationError] = useState<string | null>(null);
   const [branchPendingSourceId, setBranchPendingSourceId] = useState<string | null>(null);
@@ -193,13 +191,6 @@ export function OusiaApp() {
 
   const handleNewDocument = useCallback(() => {
     setDocumentCreationError(null);
-    setCreateDocumentMode('write');
-    setCreateDocumentDialogOpen(true);
-  }, []);
-
-  const handleNewArticle = useCallback(() => {
-    setDocumentCreationError(null);
-    setCreateDocumentMode('import');
     setCreateDocumentDialogOpen(true);
   }, []);
 
@@ -547,18 +538,19 @@ export function OusiaApp() {
               onRetry={() => { void initializeDocuments(); }}
             />
           )}
-          content={(
-            currentDocumentId ? <DocumentWorkspace key={currentDocumentId}
+          content={currentDocumentId ? (
+            <DocumentWorkspace key={currentDocumentId}
               documentId={currentDocumentId} onRequireSettings={handleOpenSettings}
               onNewDocument={handleNewDocument} onOpenSettings={() => handleOpenSettings()}
               onNewBranch={handleRequestBranchCreation} />
-              : <Editor showFeedbackMarkers={false} onNewDocument={handleNewDocument}
-                onImportArticle={handleNewArticle} />
-          )}
+          ) : !isLoadingDocs && !documentLoadError && documentList.length === 0 ? (
+            <p className="grid h-full place-items-center text-3xl font-medium text-neutral-300 select-none">
+              {t('editor.emptyTitle')}
+            </p>
+          ) : null}
         />
         <CreateDocumentDialog
           open={createDocumentDialogOpen}
-          initialMode={createDocumentMode}
           creating={documentCreationBusy}
           error={documentCreationError}
           onOpenChange={handleCreateDialogOpenChange}

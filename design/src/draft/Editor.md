@@ -10,9 +10,8 @@ Writers need a plain document surface while saves, markers, and revisions remain
 
 ## How
 
-The empty workspace invites the user to bring a text they want to understand
-better. Write or paste text and Import an article call the existing creation
-dialog in its respective mode, using shared button styles.
+The editor renders only for an active document. The application shell owns
+the empty workspace.
 
 It configures TipTap, converts Markdown at the boundary, queues saves, tracks
 title and body revisions, and installs feedback spacing and revision-preview

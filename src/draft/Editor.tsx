@@ -10,7 +10,6 @@ import i18n from '../i18n';
 import { useDocumentStore } from '../stores/documentStore';
 import { documentService } from '../services/documentService';
 import { ScrollArea } from '../components/ui/scroll-area';
-import { Button } from '../components/ui/button';
 import { editorHtmlToMarkdown, markdownToEditorHtml, normalizeMarkdownBlocks } from './markdown';
 import { FeedbackMarkerRail } from './FeedbackMarkerRail';
 import { FeedbackSpacingExtension } from './feedbackSpacing';
@@ -231,14 +230,10 @@ function BranchSubtitle({
 export function Editor({
   showFeedbackMarkers = true,
   onDocumentAction,
-  onNewDocument,
-  onImportArticle,
   header,
 }: {
   showFeedbackMarkers?: boolean;
   onDocumentAction?: (action: DocumentAction) => void;
-  onNewDocument?: () => void;
-  onImportArticle?: () => void;
   header?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -622,27 +617,7 @@ export function Editor({
     }
   }, []);
 
-  if (!editor) return null;
-
-  if (!currentDocumentId) {
-    return (
-      <div className="flex flex-1 items-center justify-center px-8">
-        <div className="max-w-md text-center">
-          <h2 className="text-2xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-            {t('editor.emptyTitle')}
-          </h2>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {onNewDocument && <Button onClick={onNewDocument} className="h-9 px-4">
-              {t('create.write')}
-            </Button>}
-            {onImportArticle && <Button onClick={onImportArticle} variant="outline" className="h-9 px-4">
-              {t('import.action')}
-            </Button>}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!editor || !currentDocumentId) return null;
 
   const commitTitle = async () => {
     if (!currentDocumentId) {

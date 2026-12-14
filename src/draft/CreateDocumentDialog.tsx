@@ -18,7 +18,6 @@ function characterCount(value: string) {
 
 interface CreateDocumentDialogProps {
   open: boolean;
-  initialMode?: 'write' | 'import';
   creating: boolean;
   error: string | null;
   onOpenChange: (open: boolean) => void;
@@ -28,7 +27,6 @@ interface CreateDocumentDialogProps {
 
 export function CreateDocumentDialog({
   open,
-  initialMode = 'write',
   creating,
   error,
   onOpenChange,
@@ -40,11 +38,14 @@ export function CreateDocumentDialog({
   const [title, setTitle] = useState('');
   const [urlMode, setUrlMode] = useState(false);
   const [url, setUrl] = useState('');
-  const canImport = Boolean(onImport);
 
   useEffect(() => {
-    if (open) { setTitle(''); setUrl(''); setUrlMode(initialMode === 'import' && canImport); }
-  }, [open, initialMode, canImport]);
+    if (open) {
+      setTitle('');
+      setUrl('');
+      setUrlMode(false);
+    }
+  }, [open]);
 
   const normalizedTitle = title.trim();
   const length = characterCount(normalizedTitle);
