@@ -6,19 +6,20 @@ Public “Get to the substance” landing page for complex-text analysis and rev
 
 ## Why
 
-Explain both reading and improving texts, including original writing and articles
-imported from a link, with concise copy and a clear contact action.
+Explain how readers and writers can use Ousia and give Mac users a direct
+route to the beta.
 
 ## How
 
-The approved editorial design is maintained directly in marketing/ousia. A
-centered introduction leads into Analyze and Improve. Availability uses a black
-email button; the footer contains only its navigation links. The header pairs the
-Ousia brand with an accessible GitHub icon link to the public repository. The
-GitHub mark comes from Octicons; its license is retained beside the asset.
-Canonical, sharing and SoftwareApplication metadata describe the published page;
-there is no prototype noindex flag or beta download. Semantic sections, a skip
-link and descriptive link labels support access. The separate local preview
-uses this same source.
+The hero lists Research, Journalism, Policy and Essays. “Join the macOS beta”
+opens TestFlight. Analyze and Improve explain the app. A Windows section
+announces the upcoming Microsoft Store release.
+The footer links to the privacy and support pages and offers email contact.
+The header links to the public repository with a labelled GitHub mark from
+Octicons and its license in assets.
+SoftwareApplication metadata lists macOS and the same invitation URL.
+Semantic sections, a skip link and descriptive link labels support access.
 
 The browser tab uses the transparent ring favicon beside the page title. Browser chrome keeps its default theme color.
+Open Graph and Twitter use a dedicated opaque white PNG with the gradient
+ring centered for both wide and square link previews.

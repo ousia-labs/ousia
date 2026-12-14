@@ -302,6 +302,25 @@ blockquote {
   transform: translateX(4px);
 }
 
+.product-availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.product-availability a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 520;
+}
+
 /* Legal and support */
 
 .legal-shell {

@@ -13,5 +13,5 @@ responsive behavior without carrying styling for the replaced product page.
 
 It defines typography, used color tokens, the gradient ring, shared headers and
 footers, company sections, legal/support layouts, and responsive and reduced-motion
-rules. The current product page uses its own `ousia/styles.css`. Screenshot
-viewers and obsolete product-page layouts are removed.
+rules. The TestFlight link and Windows status wrap below the company product
+entry on narrow screens. The product page uses its own `ousia/styles.css`.
