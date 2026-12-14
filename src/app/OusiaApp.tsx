@@ -23,6 +23,7 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 import type { BranchDeletionResult, DocumentBranchListItem, DocumentListItem, ExportFormat } from '../types';
 import { branchSubtreeIds, canCreateBranch } from '../draft/branchTree';
 import { AppShell } from './AppShell';
+import { BRAND_GRADIENT } from './GradientRingButton';
 import { Layout } from './Layout';
 import { DocumentWorkspace } from './DocumentWorkspace';
 import { Toaster } from '../components/ui/sonner';
@@ -544,9 +545,9 @@ export function OusiaApp() {
               onNewDocument={handleNewDocument} onOpenSettings={() => handleOpenSettings()}
               onNewBranch={handleRequestBranchCreation} />
           ) : !isLoadingDocs && !documentLoadError && documentList.length === 0 ? (
-            <p className="grid h-full place-items-center text-3xl font-medium text-neutral-300 select-none">
-              {t('editor.emptyTitle')}
-            </p>
+            <div className="grid h-full place-items-center" aria-hidden="true">
+              <span className="empty-workspace-ring" style={{ backgroundImage: BRAND_GRADIENT }} />
+            </div>
           ) : null}
         />
         <CreateDocumentDialog

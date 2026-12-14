@@ -42,7 +42,9 @@ separate keyboard-focus indicator remains visible. Disabled buttons do not
 react. Connector and label outline are normally 1px thick with a 0.35px blur.
 On hover, focus, and press, only the connector grows to 2px with a 0.7px blur
 over 160ms. Reduced-motion preferences disable these transitions.
-The ring center uses the inherited `--color-bg-primary`, matching the document
+The empty workspace ring scales with the window from 8 to 14 rem and shrinks
+to fit narrow panes. A radial mask keeps the center transparent.
+The analysis ring center uses the inherited `--color-bg-primary`, matching the document
 or analysis surface without changing fill on hover, focus, or press.
 Conversation response controls use a separate 20 px gradient ring with a
 transparent center. Its 4.8-second breathing cycle changes scale (0.91–1.03)

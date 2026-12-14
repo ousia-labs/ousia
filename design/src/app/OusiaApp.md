@@ -23,8 +23,9 @@ immediately creating a document or branch.
 The same dialog can launch the isolated article-import window. A targeted completion
 event refreshes the sidebar and opens the saved draft after flushing pending edits;
 opening failure leaves the saved document available for manual selection.
-When the document list loads empty, the full document pane centers “Kenon”
-in light grey with no buttons. Loading and errors keep the pane blank.
+When the document list loads empty, the full document pane centers a static
+Ousia ring using the shared brand gradient. The decorative mark has no label
+or action. Loading and errors keep the pane blank.
 The sidebar's new-document action opens title entry with an article import option.
 Branch creation requires a known main item both when opening the dialog and
 when submitting; the backend independently enforces the same restriction.

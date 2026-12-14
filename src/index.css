@@ -420,6 +420,13 @@ button, [role="button"] {
   background-color: var(--color-bg-primary);
 }
 
+.empty-workspace-ring {
+  width: min(75%, 75vh, clamp(8rem, 20vmin, 14rem));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  mask-image: radial-gradient(closest-side, transparent 66%, #000 67%);
+}
+
 .gradient-stop-color {
   animation: gradient-stop-spin 1.2s linear infinite;
 }

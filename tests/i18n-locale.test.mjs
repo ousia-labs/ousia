@@ -9,12 +9,6 @@ import { openAiAccountCopy } from '../src/settings/statusCopy.ts';
 
 const catalogs = { en, de, fr, es };
 
-test('keeps the empty workspace label identical in every language', () => {
-  for (const catalog of Object.values(catalogs)) {
-    assert.equal(catalog['editor.emptyTitle'], 'Kenon');
-  }
-});
-
 test('keeps model picker labels short without explicit-choice placeholder copy', () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(catalogs).map(([locale, catalog]) => [
